@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpecGuard — مراجعة التقارير الهندسية</title>
+  <meta name="description" content="أداة فحص تقارير ومواصفات هندسية لاكتشاف تعارض الوحدات والفرضيات غير الموثقة." />
+  <link rel="canonical" href="https://eshaqebrahim.github.io/specguard/" />
+  <meta property="og:url" content="https://eshaqebrahim.github.io/specguard/" />
+  <meta property="og:title" content="SpecGuard — مراجعة التقارير الهندسية" />
+  <meta property="og:description" content="افحص اتساق الوحدات والفرضيات في تقاريرك الهندسية." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%2338bdf8%22/><text x=%2232%22 y=%2245%22 text-anchor=%22middle%22 font-size=%2236%22 font-family=%22Arial%22 fill=%22%23041521%22>S</text></svg>" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "SpecGuard",
+      "url": "https://eshaqebrahim.github.io/specguard/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "ar",
+      "description": "أداة لفحص اتساق الوحدات والفرضيات في التقارير والمواصفات الهندسية."
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #090e1a;
+      --panel: #11192d;
+      --panel-2: #17223b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --brand: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --line: #263454;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #132447 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1100px; margin: auto; padding: 20px; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo { font-weight: 800; font-size: 20px; }
+    .logo span { color: var(--brand); }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-right: 16px;
+      font-size: 14px;
+    }
+
+    nav a:hover { color: var(--text); }
+    .hero { padding: 36px 0 22px; display: grid; gap: 14px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, .12);
+      border: 1px solid rgba(56, 189, 248, .35);
+      color: #bae6fd;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      width: fit-content;
+    }
+
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.2; }
+    .sub { color: var(--muted); max-width: 740px; font-size: 16px; margin: 0; }
+
+    .trust {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    textarea, input {
+      width: 100%;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+    }
+
+    textarea { min-height: 220px; resize: vertical; }
+
+    .btn {
+      background: var(--brand);
+      color: #041521;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn.sec { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ok { background: rgba(34, 197, 94, .18); color: #86efac; }
+    .warn { background: rgba(245, 158, 11, .18); color: #fcd34d; }
+    .err { background: rgba(239, 68, 68, .18); color: #fca5a5; }
+
+    .pricing {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .price { font-size: 28px; font-weight: 800; margin: 8px 0; }
+
+    footer {
+      margin-top: 34px;
+      padding: 18px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #issues, #questions { margin: 0; padding-right: 18px; }
+    #modal { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, .82); align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    #modal-content { max-width: 460px; width: 100%; }
+
+    @media (max-width: 860px) {
+      .grid2, .pricing { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .trust { grid-template-columns: 1fr; }
+      nav { width: 100%; }
+    }
+
+    @media print {
+      header, nav, .no-print, footer { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border: 1px solid #ccc; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">مُحرك <span>AI</span> · SpecGuard</div>
+      <nav class="no-print" aria-label="التنقل الرئيسي">
+        <a href="#tool">أداة الفحص</a>
+        <a href="#pricing">الباقات</a>
+        <a href="#contact">التواصل</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="badge">تدقيق فني فوري • خصوصية محلية • جاهز للمناقشة</div>
+        <h1>اكتشف أخطاء الوحدات والفرضيات في تقاريرك الهندسية قبل التسليم</h1>
+        <p class="sub">أداة تدقيق من شركة مُحرك AI تفحص اتساق الوحدات، وترصد الفرضيات غير الموثقة، وتولّد أسئلة مناقشة متوقعة خلال ثوانٍ.</p>
+        <div class="trust">
+          <div class="card"><strong>خصوصية أولاً:</strong> الفحص الأساسي يعمل محلياً في متصفحك.</div>
+          <div class="card"><strong>سرعة مراجعة:</strong> رصد فوري للتعارضات قبل الطباعة أو العرض.</div>
+          <div class="card"><strong>دعم مباشر:</strong> المتابعة عبر 730223528a@gmail.com.</div>
+        </div>
+      </section>
+
+      <section id="tool" class="grid2">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <strong>إدخال التقرير أو المواصفة</strong>
+            <div class="row no-print">
+              <button class="btn sec" type="button" onclick="loadSample('bad')">مثال معيب</button>
+              <button class="btn sec" type="button" onclick="loadSample('good')">مثال سليم</button>
+            </div>
+          </div>
+          <textarea id="specText" aria-label="نص التقرير">تم حساب عزم الدوران 45 N.m ثم تحويله إلى 4500 N.mm عند التصميم. معامل الأمان مفترض بدون توضيح مرجع الكود.</textarea>
+          <div class="row no-print" style="margin-top:10px;">
+            <input id="apiKey" type="password" autocomplete="off" placeholder="مفتاح Gemini الشخصي (اختياري)" aria-label="مفتاح Gemini الشخصي الاختياري" style="flex:1;min-width:210px;" />
+            <button class="btn" type="button" onclick="runAudit()">تشغيل الفحص</button>
+            <button class="btn sec" type="button" onclick="window.print()">طباعة / PDF</button>
+          </div>
+          <p class="sub no-print" style="font-size:12px;margin-top:8px;">الفحص الأساسي محلي. عند إدخال مفتاح Gemini، يُرسل نص التقرير إلى Google للتحليل؛ لا تدخل تقارير سرية أو مفتاحاً مشتركاً.</p>
+        </div>
+
+        <div class="card" aria-live="polite">
+          <div class="row" style="justify-content:space-between;">
+            <span class="pill ok" id="badgeStatus">جاهز</span>
+            <strong id="scoreText" style="font-size:26px;">--/100</strong>
+          </div>
+          <h3 style="margin:12px 0 4px;">الملاحظات والفحوصات</h3>
+          <ul id="issues"></ul>
+          <h3 style="margin:12px 0 4px;">أسئلة مناقشة متوقعة</h3>
+          <ul id="questions"></ul>
+          <h3 style="margin:12px 0 4px;">ملخص تنفيذي</h3>
+          <p id="summary" style="margin:0;color:var(--muted);font-size:14px;"></p>
+        </div>
+      </section>
+
+      <section id="pricing" class="pricing">
+        <div class="card">
+          <strong>تجريبي (Free)</strong>
+          <div class="price">$0</div>
+          <p class="sub" style="font-size:14px;">فحص محلي فوري للوحدات والفرضيات والطباعة.</p>
+          <button class="btn sec" type="button" onclick="location.hash='#tool'">ابدأ مجاناً</button>
+        </div>
+        <div class="card" style="border-color:var(--brand);">
+          <strong>احترافي (Pro)</strong>
+          <div class="price">$9<span style="font-size:14px;color:var(--muted);">/شهر</span></div>
+          <p class="sub" style="font-size:14px;">تحليل عميق وأسئلة مناقشة موسعة وأولوية دعم.</p>
+          <button class="btn" type="button" onclick="openCheckout('Pro ($9/mo)')">طلب اشتراك Pro</button>
+        </div>
+        <div class="card">
+          <strong>مكاتب (Team)</strong>
+          <div class="price">$29<span style="font-size:14px;color:var(--muted);">/شهر</span></div>
+          <p class="sub" style="font-size:14px;">حتى 5 مستخدمين وقوالب فحص مخصصة وتقارير جودة.</p>
+          <button class="btn sec" type="button" onclick="openCheckout('Team ($29/mo)')">طلب اشتراك Team</button>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact">
+      <div>© 2026 مُحرك AI — SpecGuard</div>
+      <div><a href="privacy.html" style="color:var(--brand);">سياسة الخصوصية</a> · التواصل: <a href="mailto:730223528a@gmail.com" style="color:var(--brand);">730223528a@gmail.com</a></div>
+    </footer>
+  </div>
+
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="card" id="modal-content">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <strong id="mTitle">طلب اشتراك</strong>
+        <button class="btn sec" type="button" onclick="closeModal()">إغلاق</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 10px;">أرسل طلب الاشتراك إلى بريد الشركة لتأكيد الدفع والتفعيل.</p>
+      <input id="mBuyer" placeholder="الاسم أو الجهة" style="margin-bottom:8px;" />
+      <input id="mRef" placeholder="رقم مرجع العملية / التحويل (اختياري)" style="margin-bottom:10px;" />
+      <div class="row">
+        <button class="btn" type="button" onclick="mailOrder()">إرسال تأكيد بالبريد</button>
+        <button class="btn sec" type="button" onclick="copyOrder()">نسخ الطلب</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONTACT = "730223528a@gmail.com";
+    let currentPlan = "Pro ($9/mo)";
+
+    function loadSample(type) {
+      document.getElementById("specText").value = type === "good"
+        ? "تم حساب عزم الدوران 45 N·m (أي 45000 N·mm) وفق معيار ISO 281 عند حرارة 60 °C ومعامل أمان 2.0."
+        : "تم حساب عزم الدوران 45 N.m ثم تحويله إلى 4500 N.mm عند التصميم. معامل الأمان مفترض بدون توضيح مرجع الكود.";
+      runAudit();
+    }
+
+    function localAudit(text) {
+      const issues = [];
+      let score = 100;
+
+      const nmMatch = text.match(/(\d+(?:[.,]\d+)?)\s*N\s*[.·]\s*m\b/i);
+      const nmmMatch = text.match(/(\d+(?:[.,]\d+)?)\s*N\s*[.·]?\s*mm\b/i);
+      if (nmMatch && nmmMatch) {
+        const nmValue = Number(nmMatch[1].replace(",", "."));
+        const nmmValue = Number(nmmMatch[1].replace(",", "."));
+        if (Math.abs(nmmValue - nmValue * 1000) > nmValue * 0.02) {
+          score -= 25;
+          issues.push({ severity: "err", message: "تعارض في التحويل بين N·m و N·mm — القاعدة المتوقعة هي الضرب في 1000." });
+        }
+      }
+
+      if (/مفترض|بدون\s+توضيح|مرجع|تقريبي/i.test(text)) {
+        score -= 15;
+        issues.push({ severity: "warn", message: "وجود فرضيات أو قيم غير مسندة بمرجع قياسي صريح." });
+      }
+
+      if (text.trim().length < 60) {
+        score -= 15;
+        issues.push({ severity: "warn", message: "النص قصير؛ أضف الشروط الحدية والحدود التشغيلية." });
+      }
+
+      score = Math.max(0, Math.min(100, score));
+      return {
+        score,
+        issues,
+        questions: [
+          "ما المرجع المعياري الذي يبرر معامل الأمان والحدود المختارة؟",
+          "كيف تم التحقق من اتساق الوحدات في كل خطوة حسابية؟",
+          "ما أسوأ سيناريو تشغيلي خارج الفرضيات الحالية؟"
+        ],
+        summary: issues.length ? `تم رصد ${issues.length} ملاحظة قبل الاعتماد النهائي.` : "المواصفة متماسكة مبدئياً."
+      };
+    }
+
+    function render(result) {
+      document.getElementById("scoreText").textContent = `${result.score}/100`;
+      const badge = document.getElementById("badgeStatus");
+      badge.textContent = result.score >= 80 ? "مقبول" : result.score >= 55 ? "يحتاج مراجعة" : "حرج";
+      badge.className = "pill " + (result.score >= 80 ? "ok" : result.score >= 55 ? "warn" : "err");
+
+      document.getElementById("issues").innerHTML = result.issues.length
+        ? result.issues.map(issue => `<li><span class="pill ${issue.severity}">${issue.severity === "err" ? "حرج" : "تنبيه"}</span> ${issue.message}</li>`).join("")
+        : "<li>لا توجد ملاحظات حرجة.</li>";
+
+      document.getElementById("questions").innerHTML = result.questions.map(question => `<li>${question}</li>`).join("");
+      document.getElementById("summary").textContent = result.summary;
+    }
+
+    async function runAudit() {
+      const text = document.getElementById("specText").value.trim();
+      const base = localAudit(text);
+      render(base);
+
+      const apiKey = document.getElementById("apiKey").value.trim();
+      if (!apiKey || !text) return;
+
+      try {
+        const prompt = `حلل التقرير وأعد JSON فقط بالمفاتيح score (0-100), issues [{severity:"err"|"warn",message:""}], questions [], summary "". استخدم العربية.\n${text}`;
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await response.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const match = raw.match(/\{[\s\S]*\}/);
+        if (match) render(JSON.parse(match[0]));
+      } catch (error) {
+        console.warn("تعذر إكمال التحليل العميق؛ تم الحفاظ على الفحص المحلي.", error);
+      }
+    }
+
+    function openCheckout(plan) {
+      currentPlan = plan;
+      document.getElementById("mTitle").textContent = "اشتراك " + plan;
+      document.getElementById("mRef").value = "";
+      document.getElementById("modal").style.display = "flex";
+      document.getElementById("mBuyer").focus();
+    }
+
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+
+    function orderText() {
+      const buyer = document.getElementById("mBuyer").value.trim() || "غير محدد";
+      const reference = document.getElementById("mRef").value.trim() || "بانتظار الدفع";
+      return `طلب اشتراك SpecGuard\nالباقة: ${currentPlan}\nالجهة: ${buyer}\nالمرجع: ${reference}`;
+    }
+
+    async function copyOrder() {
+      try {
+        await navigator.clipboard.writeText(orderText());
+      } catch (error) {
+        console.warn("تعذر النسخ تلقائياً.", error);
+      }
+    }
+
+    function mailOrder() {
+      location.href = `mailto:${CONTACT}?subject=${encodeURIComponent("طلب SpecGuard - " + currentPlan)}&body=${encodeURIComponent(orderText())}`;
+    }
+
+    runAudit();
+  </script>
+</body>
+</html>
